@@ -55,15 +55,13 @@ No. Models are downloaded on demand from inside the app
 ## How do I update Lumina?
 
 Lumina checks for new releases on GitHub and can download and install them
-from inside the app. Both Windows installers support differential auto-updates
-via their respective channels (`dml` or `cuda`). You can also grab the latest
-package from the
-[releases page](https://github.com/lumina-tl/lumina/releases) at any time.
-
-::: info Nightly
-In **Nightly** builds, **Settings → General** adds a **Stable / Nightly**
-update channel selector along with a visible installation progress bar.
-:::
+from inside the app with a visible progress bar. Both Windows installers
+support differential auto-updates via their respective channels (`dml` or
+`cuda`). In **Settings → General**, you can also choose between the **Stable**
+and **Nightly** update channels to test pre-release builds automatically. You
+can also grab the latest package from the
+[releases page](https://github.com/lumina-tl/lumina/releases) or the
+[downloads page](/downloads/) at any time.
 
 ## Is Lumina available for macOS?
 

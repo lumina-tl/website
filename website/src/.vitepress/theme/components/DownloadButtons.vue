@@ -3,36 +3,57 @@ import { computed, onMounted, ref } from 'vue'
 import { useRelease } from '../data/release'
 
 type Platform = 'windows' | 'linux'
+type Channel = 'stable' | 'nightly'
 
-const release = useRelease()
+const selectedPlatform = ref<Platform>('windows')
+const selectedChannel = ref<Channel>('stable')
+const isUnsupportedOs = ref(false)
 
-const version = computed(() =>
-  (release.value.tag_name ?? 'v0.0.0').replace(/^v/, ''),
+const stableRelease = useRelease('stable')
+const nightlyRelease = useRelease('nightly')
+
+const activeRelease = computed(() =>
+  selectedChannel.value === 'nightly' ? nightlyRelease.value : stableRelease.value,
 )
 
+const version = computed(() => {
+  if (selectedChannel.value === 'nightly') {
+    const sampleAsset = (activeRelease.value.assets ?? []).find(a =>
+      a.name.includes('nightly'),
+    )
+    if (sampleAsset) {
+      const match = sampleAsset.name.match(
+        /Lumina-(?:Setup-(?:DML|CUDA)|CPU|CUDA)-(.+?)(?:-linux-x86_64)?\.(?:exe|AppImage)$/i,
+      )
+      if (match?.[1]) {
+        return match[1]
+      }
+    }
+    return 'nightly'
+  }
+  return (activeRelease.value.tag_name ?? 'v0.0.0').replace(/^v/, '')
+})
+
 const dmlAsset = computed(() =>
-  (release.value.assets ?? []).find(a =>
+  (activeRelease.value.assets ?? []).find(a =>
     /^Lumina-Setup-DML-.+\.exe$/i.test(a.name),
   ),
 )
 const cudaWinAsset = computed(() =>
-  (release.value.assets ?? []).find(a =>
+  (activeRelease.value.assets ?? []).find(a =>
     /^Lumina-Setup-CUDA-.+\.exe$/i.test(a.name),
   ),
 )
 const cpuLinuxAsset = computed(() =>
-  (release.value.assets ?? []).find(a =>
+  (activeRelease.value.assets ?? []).find(a =>
     /^Lumina-CPU-.+-linux-x86_64\.AppImage$/i.test(a.name),
   ),
 )
 const cudaLinuxAsset = computed(() =>
-  (release.value.assets ?? []).find(a =>
+  (activeRelease.value.assets ?? []).find(a =>
     /^Lumina-CUDA-.+-linux-x86_64\.AppImage$/i.test(a.name),
   ),
 )
-
-const selectedPlatform = ref<Platform>('windows')
-const isUnsupportedOs = ref(false)
 
 onMounted(() => {
   const ua = navigator.userAgent
@@ -64,6 +85,31 @@ onMounted(() => {
       </p>
     </div>
 
+    <div class="channel-tabs" role="tablist" aria-label="Release channel">
+      <button
+        type="button"
+        role="tab"
+        class="channel-tab"
+        :class="{ active: selectedChannel === 'stable' }"
+        :aria-selected="selectedChannel === 'stable'"
+        @click="selectedChannel = 'stable'"
+      >
+        <span class="channel-indicator stable" />
+        Stable ({{ (stableRelease.tag_name ?? 'latest').replace(/^v/, '') }})
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="channel-tab"
+        :class="{ active: selectedChannel === 'nightly' }"
+        :aria-selected="selectedChannel === 'nightly'"
+        @click="selectedChannel = 'nightly'"
+      >
+        <span class="channel-indicator nightly" />
+        Nightly
+      </button>
+    </div>
+
     <div class="platform-tabs" role="tablist" aria-label="Operating system">
       <button
         type="button"
@@ -90,7 +136,7 @@ onMounted(() => {
     <div v-if="selectedPlatform === 'windows'" class="download-buttons">
       <a
         class="download-button primary"
-        :href="dmlAsset?.browser_download_url ?? release.html_url"
+        :href="dmlAsset?.browser_download_url ?? activeRelease.html_url"
         :download="dmlAsset?.name"
       >
         <svg
@@ -109,7 +155,7 @@ onMounted(() => {
       </a>
       <a
         class="download-button secondary"
-        :href="cudaWinAsset?.browser_download_url ?? release.html_url"
+        :href="cudaWinAsset?.browser_download_url ?? activeRelease.html_url"
         :download="cudaWinAsset?.name"
       >
         <svg
@@ -129,7 +175,7 @@ onMounted(() => {
     <div v-else class="download-buttons">
       <a
         class="download-button primary"
-        :href="cpuLinuxAsset?.browser_download_url ?? release.html_url"
+        :href="cpuLinuxAsset?.browser_download_url ?? activeRelease.html_url"
         :download="cpuLinuxAsset?.name"
       >
         <svg
@@ -148,7 +194,7 @@ onMounted(() => {
       </a>
       <a
         class="download-button secondary"
-        :href="cudaLinuxAsset?.browser_download_url ?? release.html_url"
+        :href="cudaLinuxAsset?.browser_download_url ?? activeRelease.html_url"
         :download="cudaLinuxAsset?.name"
       >
         <svg
@@ -165,27 +211,86 @@ onMounted(() => {
       </a>
     </div>
 
+    <p v-if="selectedChannel === 'nightly'" class="channel-note">
+      ⚡ <strong>Nightly build:</strong> Includes automated builds from the latest main branch with cutting-edge experimental features.
+    </p>
+
     <p v-if="selectedPlatform === 'windows'" class="version-disclaimer">
       <strong>DirectML</strong> runs on any DirectX 12 GPU and falls back to
       CPU. <strong>CUDA</strong> is NVIDIA-only but noticeably faster on RTX/GTX
       cards. Missing an asset? View the
-      <a :href="release.html_url" target="_blank" rel="noopener">full release on GitHub</a>.
+      <a :href="activeRelease.html_url" target="_blank" rel="noopener">release on GitHub</a>.
     </p>
     <p v-else class="version-disclaimer">
       <strong>CPU AppImage</strong> works across Linux distros on Wayland and
       X11. <strong>CUDA AppImage</strong> targets systems with proprietary NVIDIA
       drivers. Missing an asset? View the
-      <a :href="release.html_url" target="_blank" rel="noopener">full release on GitHub</a>.
+      <a :href="activeRelease.html_url" target="_blank" rel="noopener">release on GitHub</a>.
     </p>
   </div>
 </template>
 
 <style lang="stylus">
+.channel-tabs {
+  display: flex
+  gap: 0.5em
+  justify-content: center
+  margin: 1.2em auto 0.4em
+}
+
+.channel-tab {
+  display: inline-flex
+  align-items: center
+  gap: 0.45em
+  border: 1px solid var(--vp-c-divider)
+  background-color: var(--vp-c-bg-elv)
+  color: var(--vp-c-text-2)
+  border-radius: 8px
+  padding: 0.35em 1em
+  font-size: 0.875rem
+  font-weight: 600
+  cursor: pointer
+  transition: all 0.2s ease
+
+  &:hover {
+    color: var(--vp-c-text-1)
+    border-color: var(--vp-c-brand-1)
+  }
+
+  &.active {
+    background-color: var(--vp-c-brand-soft)
+    color: var(--vp-c-brand-1)
+    border-color: var(--vp-c-brand-1)
+  }
+}
+
+.channel-indicator {
+  width: 8px
+  height: 8px
+  border-radius: 50%
+
+  &.stable {
+    background-color: var(--vp-c-green-1, #10b981)
+  }
+
+  &.nightly {
+    background-color: var(--vp-c-warning-1, #f59e0b)
+  }
+}
+
+.channel-note {
+  text-align: center
+  font-size: 0.85rem
+  color: var(--vp-c-text-2)
+  margin: 0.4em auto 0.2em
+  max-width: 44em
+}
+
 .platform-tabs {
   display: flex
   gap: 0.5em
   justify-content: center
-  margin: 1em auto 0.5em
+  margin: 0.6em auto 0.5em
 }
 
 .platform-tab {

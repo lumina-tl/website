@@ -72,11 +72,12 @@ Model files can also be placed manually in your models directory or deleted at a
 1. Click **Import** (or drag images in) to add your first page.
 2. Open the page and run the pipeline stages — **detection → OCR → translation →
    inpainting → typesetting**. You can click each stage individually in the floating
-   pipeline pill, or use the **Run All** dropdown with presets (**Full Pipeline** or **Clean Only**).
+   pipeline pill, or use the **Run All** dropdown with presets (**Full Pipeline** or **Clean Only**),
+   supporting both **Single Page** and **Batch mode** across multiple pages.
 3. Translation needs a configured provider and API key — see
    [Translation settings](/docs/guides/translation) before you reach that step.
-4. When you're happy with the result, export the page as PNG, JPG, or PDF from the
-   **Export** dialog, save a layered PSD document, or save the whole project as a `.lmi` file.
+4. When you're happy with the result, export the page as PNG, JPG, WebP, or PDF from the
+   **Export** dialog, save a layered PSD document, export OCR dialogue text, or save the whole project as a `.lmi` file.
 
 For a detailed explanation of each stage and how to edit its results, read the
 [Translation workflow](/docs/guides/workflow) guide.

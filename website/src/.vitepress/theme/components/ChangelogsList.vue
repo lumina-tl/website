@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import MarkdownIt from 'markdown-it'
+import { computed } from 'vue'
 import { useChangelogs } from '../data/changelogs'
 import Contributors from './Contributors.vue'
 
 const changelogs = useChangelogs()
+
+const firstStableIndex = computed(() =>
+  changelogs.value.findIndex(r => /^v\d+/i.test(r.tag_name)),
+)
 
 const md = new MarkdownIt()
 
@@ -32,21 +37,23 @@ const dateFormatter = new Intl.DateTimeFormat('en', {
   <div v-for="(release, index) of changelogs" :key="release.tag_name">
     <h2 :id="index === 0 ? 'latest' : release.tag_name">
       <a :href="release.html_url" target="_blank">
-        {{ release.tag_name.replace(/^v/, '') }}
+        {{ release.tag_name === 'nightly' ? 'Nightly' : release.tag_name.replace(/^v/, '') }}
       </a>
-      <Badge v-if="index === 0" type="tip" text="Latest" />
+      <Badge v-if="release.tag_name === 'nightly'" type="warning" text="Nightly" />
+      <Badge v-else-if="index === firstStableIndex" type="tip" text="Latest Stable" />
       <a
         class="header-anchor"
         :href="index === 0 ? '#latest' : `#${release.tag_name}`"
         :aria-label="`Permalink to &quot;${release.tag_name}&quot;`"
       />
     </h2>
-    <time :datetime="release.published_at!">
-      {{ dateFormatter.format(new Date(release.published_at!)) }}
+    <time v-if="release.published_at" :datetime="release.published_at">
+      {{ dateFormatter.format(new Date(release.published_at)) }}
     </time>
     <div v-html="renderMarkdown(release.body)" />
     <Contributors
-      :body="release.body!"
+      v-if="release.body && release.author?.login"
+      :body="release.body"
       :author="release.author.login"
       :tag="release.tag_name"
     />

@@ -263,4 +263,10 @@ function onKeydown(e: KeyboardEvent) {
   color: var(--vp-c-text-3);
   letter-spacing: 0.01em;
 }
+
+@media (max-width: 768px) {
+  .hero-slider-wrap {
+    display: none !important;
+  }
+}
 </style>

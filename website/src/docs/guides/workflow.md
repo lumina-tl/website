@@ -16,14 +16,23 @@ Import → Detect → OCR → Translate → Inpaint → Typeset → Export
 
 ## The pipeline bar and presets
 
-Lumina features a floating draggable pipeline pill with inline model selectors
-and stage triggers with real-time streaming progress per box and per patch. You
-can trigger each stage individually or use the **Run All** split button:
+Lumina features a floating draggable pipeline pill with inline model selectors,
+batch execution controls, and stage triggers with real-time streaming progress
+per box and per patch.
 
+- **Batch pipeline mode:** Toggle between **Single Page** and **Batch mode**.
+  In Batch mode, the pipeline runs across all loaded pages with per-page stage
+  completion markers so previously completed stages are skipped automatically.
 - **Full Pipeline** — executes detection, OCR, translation, inpainting, and
   typesetting sequentially.
 - **Clean Only** — runs detection and inpainting only, removing text while
-  leaving the artwork cleaned and ready for manual typesetting.
+  leaving the artwork cleaned for manual typesetting. Running Clean Only also
+  prompts whether you wish to perform OCR and translation in the background.
+- **Stage snapshots & auto-save:** The pipeline records history snapshots after
+  each stage, pinpoints failing stages on error, and silently saves open `.lmi`
+  projects on completion.
+- **Post-inpaint box toggle:** Detection box visibility in the pipeline bar
+  remains toggleable after inpainting for ongoing inspection.
 
 Your chosen preset persists across sessions.
 
@@ -39,13 +48,16 @@ unnecessary compute:
   produces tight polygon masks around text strokes, enabling the automatic
   **full-page inpaint mask**. Powered by FP16 weights to reduce VRAM consumption
   (~3.2 GB) and double inference speed.
+- **Tiled text detection:** For tall vertical webtoons or high-resolution
+  manhwa strips, Lumina automatically splits images into overlapping tiles and
+  merges detections with Non-Maximum Suppression (NMS) for robust detection
+  across long strips.
 
 **Editing:** Use the **Select** (<kbd>V</kbd>), **Rectangle** (<kbd>R</kbd>), or
 **Lasso** (<kbd>L</kbd>) tools to draw, adjust, or delete bounding boxes. Hold
 <kbd>Shift</kbd> to merge or add to a selection, and <kbd>Alt</kbd> to subtract.
-Canvas and layer multi-selection lets you marquee-select, transform multiple
-nodes together, apply batch typography updates, or bulk-delete layers. Edited
-boxes sync directly with OCR crop coordinates.
+Converting selections to detection boxes keeps the active tool engaged for quick
+multi-box creation. Edited boxes sync directly with OCR crop coordinates.
 
 ## 2. OCR
 
@@ -56,7 +68,6 @@ OCR extracts original text from detected regions:
 - **`manga-ocr`** — Japanese-focused engine handling vertical, horizontal,
   stylized, and handwritten text.
 - **`ppocrv6`** — lightweight and fast on CPU, supporting 50+ languages.
-- **`paddleocr_vl`** — vision-language model, strong on Chinese/English (in development).
 
 **Editing & Normalization:** Edit text line-by-line in the sidebar or re-run OCR
 per box. In **Settings → General**, you can configure automatic case
@@ -84,76 +95,84 @@ Read the [Translation settings](/docs/guides/translation) guide for detailed set
 
 Inpainting reconstructs artwork hidden under original text:
 
-- With `rfdetr_seg`, Lumina creates an automated full-page segmentation mask.
-  With box detectors, it generates instance masks using localized heuristics.
+- **Solid-color bubble cleanup:** Uniform-background speech bubbles are cleaned
+  directly without loading the LaMa ONNX model, speeding up cleanup and saving
+  memory.
+- **Inpaint retry variants & blending:** Right-click any inpaint mask in the
+  sidebar to generate 3 AI cleanup variations and apply one or blend two
+  together.
+- **Direct inpaint mask editing:** Select an inpaint mask and use the brush or
+  eraser to paint directly onto it with full undo/redo support.
 - **Manual clean actions:** Select any area on the canvas and use the compact
   selection context bar to run **Clean area** (manual inpaint on selection) or
   **Erase area from masks** (clip unwanted mask portions).
 - **Paint tools:** Fine-tune artwork with the **Brush** (<kbd>B</kbd>),
   **Eraser** (<kbd>E</kbd>), **Paint Bucket** (<kbd>G</kbd>), and
-  **Eyedropper** (<kbd>I</kbd>). Brush size can be stepped with <kbd>[</kbd> and <kbd>]</kbd>.
+  **Eyedropper** (<kbd>I</kbd>). Brush size can be stepped with <kbd>[</kbd>
+  and <kbd>]</kbd>, or adjusted via mouse scroll-wheel.
 
 **Editing:** Inpaint masks are stored as individual layers with toggleable
 visibility and adjustable opacity before export.
 
-## 5. Typesetting
+## 5. Typesetting & Drawing tools
 
 Typesetting renders translated text back onto the canvas:
 
-- Automatic text **color** and **angle** detection (powered by `anglenet`, with
-  a PCA heuristic fallback).
-- **Auto-expand vertical text boxes:** Narrow vertical detection boxes
-  automatically reflow into horizontal bubble proportions upon translation.
-- **Auto-fit fonts** that scale text to fit snugly inside bounding boundaries.
-- **Rich text & floating formatting toolbar:** Character-level formatting
-  (multi-color, multi-font, weight, italic) via a floating toolbar anchored
-  above the active text box, with full undo/redo and PSD export support.
+- **Rich text & typography:** Character-level formatting (multi-color,
+  multi-font, weight, italic) via a movable formatting bar anchored above the
+  active text box, with rotated in-place editing matching text slant.
+- **Text gradients:** Configurable gradient fills and activation controls in
+  the typography inspector.
+- **Pen tool & vector shapes (<kbd>P</kbd>):** Bezier pen tool for creating
+  freehand vector paths or editable vector shape layers with fill, stroke, and
+  direct anchor/handle editing. Includes a Line mode with 45° angle snapping,
+  dash presets (`Solid`, `Dashed`, `Dotted`, `Dash-Dot`), and stroke width up
+  to 200 px.
+- **Text behind objects:** Cut out foreground characters or artwork from
+  selections so text layers sit behind page art.
 - **Font Market & Recommendations:** Built-in catalog with 47 curated manga
   fonts (*Dialogue*, *Scream*, *Whisper*, *SFX*) and live search across 1,960+
   Google Fonts, supporting one-click in-app or user-space installation on
   Windows and Linux with instant glyph previews.
-- Per-layer typography controls: font family, font size, stroke, alignment,
-  line height, letter spacing, and rotation.
-- **In-place text editing:** Double-click any layer in the sidebar or any text
-  node on the canvas to open the rotating inline editor. Press <kbd>Escape</kbd>
-  to discard edits safely.
+- **Layer locking & cross-page operations:** Lock/unlock toggle per layer to
+  prevent accidental changes. Copy (<kbd>Ctrl</kbd> + <kbd>C</kbd>), cut
+  (<kbd>Ctrl</kbd> + <kbd>X</kbd>), and paste (<kbd>Ctrl</kbd> + <kbd>V</kbd>)
+  layers within a page or across different pages.
+- **Dialogue group visibility:** Virtual Dialogues toggle in the layer list to
+  show or hide all text layers at once.
+- Automatic text **color** and **angle** detection (powered by `anglenet`, with
+  a PCA heuristic fallback).
+- **Auto-expand vertical text boxes:** Narrow vertical detection boxes
+  automatically reflow into horizontal bubble proportions upon translation.
 
 ## Canvas navigation, layers, and resource management
 
-- **Interactive canvas scrollbars:** Adaptive-contrast horizontal and vertical
-  scrollbars with pan shortcuts (<kbd>Alt</kbd> / <kbd>Shift</kbd> + Scroll).
+- **Before / After preview toggle (<kbd>&#92;</kbd>):** Instant non-destructive
+  preview of the unedited original page without modifying layer visibility.
+- **Adaptive paint & text cursors:** Brush circles, crosshairs, and text I-beam
+  cursors invert automatically against bright backgrounds for high visibility.
+- **Selection auto-scroll:** Dragging rectangle, lasso, or crop selections near
+  canvas edges automatically pans the viewport.
+- **Numeric wheel adjustments:** Adjust sliders and number inputs (stroke width,
+  brush size, opacity, hardness, tolerance) with the mouse wheel (hold
+  <kbd>Shift</kbd> for larger increments).
 - **Bottom page strip:** Drag and drop page thumbnails to reorder pages with
-  a real-time insertion indicator.
-- **Resource monitor:** Check live CPU load, system RAM, GPU VRAM (via NVIDIA
-  NVML), and active loaded models directly in the status bar chip. Click the chip
-  to open a breakdown modal and purge idle model memory with **Unload Models**.
-
-::: info Nightly
-The following features are currently available on the **Nightly** channel:
-
-- **Pen tool with vector shapes (<kbd>P</kbd>):** Bezier pen tool for creating
-  selections or editable vector shape layers with fill, stroke, and direct
-  anchor/handle editing.
-- **Text behind objects:** Cut out foreground objects from selections so text
-  layers sit behind artwork.
-- **Layer locking:** Lock/unlock toggle per layer to prevent accidental
-  selection, movement, editing, or deletion.
-- **Movable text format bar:** Draggable, flippable formatting bar that
-  auto-hides while typing.
-- **Adaptive cursors & selection auto-scroll:** Paint, selection, and pen
-  cursors invert automatically against bright backgrounds, and dragging
-  lasso/rectangle selections near canvas edges auto-pans the viewport.
-- **Individual model unloading:** Remove button on each active model tag in the
-  resource monitor popover.
-:::
+  a real-time insertion indicator. Right-click page thumbnails to close
+  individual, other, or all open pages.
+- **Resource monitor & RAM target:** Check live CPU load, system RAM, GPU VRAM
+  (via NVIDIA NVML), and active loaded models directly in the status bar chip.
+  Unload models with one click, configure the **Model RAM target** (min 4 GB,
+  default 8 GB) in Settings → General, or remove individual models directly from
+  the popover chip.
 
 ## Export
 
 Export completed pages from the **Export** dialog (<kbd>Ctrl</kbd> + <kbd>E</kbd> /
 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>):
 
-- Flatten pages to **PNG** or **JPG** at full resolution.
+- Flatten pages to **PNG**, **JPG**, or **WebP** (with quality and estimated file size preview).
 - Combine project pages in sequence into a single **PDF** document.
-- Export as layered Photoshop **PSD** documents (preview feature).
+- Export as layered Photoshop **PSD** documents with editable typography.
+- Export dialogue text to `.txt` via **File → Export OCR text...**.
 
 See [Projects & export](/docs/guides/projects) for export details and `.lmi` project storage.

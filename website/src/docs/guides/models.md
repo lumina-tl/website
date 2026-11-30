@@ -36,15 +36,16 @@ Lumina includes active resource tracking to prevent system slowdowns and out-of-
   active AI models currently loaded in memory.
 - **Popover breakdown:** Clicking the status chip opens a popover detailing
   exact usage per resource.
+- **Individual model unloading:** Each active model tag in the popover includes
+  a remove button to unload models individually on demand without unloading all models.
 - **One-click purge:** Click **Unload Models** in the popover to instantly purge
-  idle model weights and sessions from VRAM and system RAM.
-- **Automatic memory management:** Lumina monitors native memory pressure and
-  uses LRU eviction to cycle out inactive models when headroom runs low.
-
-::: info Nightly
-In **Nightly** builds, each active model tag in the resource monitor popover
-also includes a remove button to unload models individually.
-:::
+  all idle model weights and sessions from VRAM and system RAM.
+- **Model RAM target:** In **Settings → General**, set a configurable memory
+  budget (minimum 4 GB, default 8 GB). Lumina monitors native memory pressure
+  and automatically triggers LRU eviction to cycle out idle models when usage
+  exceeds the threshold.
+- **Solid-color fast-fill:** Speech bubbles with solid backgrounds are cleaned
+  directly without loading the heavy LaMa inpainter, conserving system memory.
 
 ## Where models are stored
 
@@ -63,17 +64,16 @@ model id — for example `anglenet/` for the AngleNet model.
 
 ## Available models
 
-| Category | Model          | Status          | Acceleration                     |
-| -------- | -------------- | --------------- | -------------------------------- |
-| Detect   | `rtdetr`       | Ready (default) | CUDA / DirectML / CPU            |
-| Detect   | `rfdetr_seg`   | Ready           | CUDA / DirectML / CPU            |
-| OCR      | `manga_ocr`    | Ready           | CUDA / DirectML (decoder on CPU) |
-| OCR      | `baberu`       | Ready (default) | CUDA / DirectML (decoder on CPU) |
-| OCR      | `ppocrv6`      | Ready           | CUDA / DirectML / CPU            |
-| OCR      | `paddleocr_vl` | In development  | CUDA or CPU (no DirectML)        |
-| Inpaint  | `lama_manga`   | Ready (default) | CUDA or CPU (no DirectML)        |
-| Inpaint  | `lama`         | Ready           | CPU only                         |
-| Aux      | `anglenet`     | Ready (aux)     | CPU (forced)                     |
+| Category | Model          | Status          | Acceleration                     | Notes                                          |
+| -------- | -------------- | --------------- | -------------------------------- | ---------------------------------------------- |
+| Detect   | `rtdetr`       | Ready (default) | CUDA / DirectML / CPU            | RT-DETR v2 r50vd comic text detector           |
+| Detect   | `rfdetr_seg`   | Ready           | CUDA / DirectML / CPU            | Koharu Layout RF-DETR Seg 2XL (FP16)           |
+| OCR      | `manga_ocr`    | Ready           | CUDA / DirectML (decoder on CPU) | Fast, accurate Japanese recognizer             |
+| OCR      | `baberu`       | Ready (default) | CUDA / DirectML (decoder on CPU) | Multilingual manga OCR v1.2 (256-token bubble) |
+| OCR      | `ppocrv6`      | Ready           | CUDA / DirectML / CPU            | Fast multi-language text line reader           |
+| Inpaint  | `lama_manga`   | Ready (default) | CUDA or CPU (no DirectML)        | Manga-tailored resolution-preserving inpainter |
+| Inpaint  | `lama`         | Ready           | CPU only                         | Standard LaMa fallback                         |
+| Aux      | `anglenet`     | Ready (aux)     | CPU (forced)                     | Auto-measures bubble slant angle (~2 MB)       |
 
 "Ready" models are stable; "In development" models work but may still have
 rough edges.

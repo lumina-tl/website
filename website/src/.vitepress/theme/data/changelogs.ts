@@ -59,8 +59,9 @@ export function useChangelogs() {
           break
         page++
       }
-      changelogs.value = all
-      setCache(all)
+      const filtered = all.filter(r => r.tag_name === 'nightly' || /^v\d+\.\d+/i.test(r.tag_name))
+      changelogs.value = filtered
+      setCache(filtered)
     }
     catch (err) {
       console.error('Failed to fetch changelogs:', err)

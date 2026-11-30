@@ -7,12 +7,12 @@ defineProps<{ title: string; description?: string; dir?: string }>();
     tw="w-full h-full flex flex-col"
     style="
       background: linear-gradient(
-        160deg,
-        #ffffff 0%,
-        #eef0ff 55%,
-        #e0e4ff 100%
-      );
-    "
+          160deg,
+          #ffffff 0%,
+          #eef0ff 55%,
+          #e0e4ff 100%
+        );
+"
   >
     <div
       tw="p-10 w-full min-h-0 grow flex flex-col items-center justify-between"

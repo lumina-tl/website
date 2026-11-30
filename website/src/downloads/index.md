@@ -51,10 +51,10 @@ speed. Otherwise, pick **DirectML** on Windows or the **CPU AppImage** on Linux.
 
 ::: info Nightly builds
 Automated **nightly** builds are published on every `main` commit for testing
-upcoming features (such as the Pen tool, layer locking, and movable text
-format bar). You can download them from the
-[nightly release](https://github.com/lumina-tl/lumina/releases/tag/nightly) or
-switch to the **Nightly** update channel in **Settings → General**.
+upcoming features (such as the Pen tool, vector shapes, batch pipeline mode,
+and inpaint variants). You can toggle between **Stable** and **Nightly**
+directly in the download selector above, or switch to the **Nightly** update
+channel in **Settings → General**.
 :::
 
 ## System requirements

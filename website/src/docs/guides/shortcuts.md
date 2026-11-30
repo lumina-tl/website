@@ -16,6 +16,7 @@ and project management. All shortcuts can be customized from
 | <kbd>V</kbd> | Select | Move, resize, and inspect detected regions or text layers |
 | <kbd>L</kbd> | Lasso | Freehand marquee selection |
 | <kbd>R</kbd> | Rectangle | Rectangular marquee selection |
+| <kbd>P</kbd> | Pen | Create Bezier curve selections or editable vector shape layers |
 | <kbd>T</kbd> | Text | Create and edit typography layers |
 | <kbd>B</kbd> | Brush | Draw manual inpaint and cleanup strokes |
 | <kbd>E</kbd> | Eraser | Erase cleanup strokes or mask areas |
@@ -24,15 +25,11 @@ and project management. All shortcuts can be customized from
 | <kbd>[</kbd> | Brush size down | Decrease active brush size by 1px |
 | <kbd>]</kbd> | Brush size up | Increase active brush size by 1px |
 
-::: info Nightly
-In **Nightly** builds, press <kbd>P</kbd> to switch to the **Pen** tool for
-creating Bezier selections or editable vector shape layers.
-:::
-
 ## Navigation and zoom
 
 | Shortcut | Action | Description |
 | --- | --- | --- |
+| <kbd>&#92;</kbd> | Before / After preview | Hold or toggle to preview the original unedited page |
 | <kbd>Ctrl</kbd> + <kbd>=</kbd> | Zoom in | Enlarge the active canvas view |
 | <kbd>Ctrl</kbd> + <kbd>-</kbd> | Zoom out | Reduce the active canvas view |
 | <kbd>Ctrl</kbd> + <kbd>0</kbd> | Fit to screen | Reset zoom and center the page in the viewport |
@@ -45,6 +42,9 @@ creating Bezier selections or editable vector shape layers.
 | --- | --- | --- |
 | <kbd>Ctrl</kbd> + <kbd>Z</kbd> | Undo | Revert the last canvas or layer change |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> | Redo | Reapply the reverted change |
+| <kbd>Ctrl</kbd> + <kbd>C</kbd> | Copy layer | Copy selected text, shape, or image layers |
+| <kbd>Ctrl</kbd> + <kbd>X</kbd> | Cut layer | Cut selected layers to clipboard |
+| <kbd>Ctrl</kbd> + <kbd>V</kbd> | Paste layer | Paste copied layers on current or target page |
 | <kbd>Ctrl</kbd> + <kbd>O</kbd> | Open project | Open an existing `.lmi` project file |
 | <kbd>Ctrl</kbd> + <kbd>S</kbd> | Save | Save the current project |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | Save As | Save the project to a new file location |
