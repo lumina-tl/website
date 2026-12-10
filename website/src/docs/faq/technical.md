@@ -1,81 +1,48 @@
 ---
 title: Technical FAQ
-description: Technical details about Lumina — models directory, execution providers, the local backend, and the .lmi format.
+description: "Technical details about Lumina — models directory, execution providers, the local backend, and the .lmi format."
 ---
 
 # Technical FAQ
 
 ## Where does Lumina store its models?
 
-The models directory is resolved in this order:
-
-1. The `LUMINA_MODEL_DIR` environment variable.
-2. The location saved in **Settings → Models**.
-3. The platform default `userData/models` —
-   `%APPDATA%\Lumina\models` on Windows, `~/.config/lumina/models` on Linux.
-
-Each model lives in a subfolder named after its id (for example `anglenet/`).
-In a source checkout, set `LUMINA_MODEL_DIR` in `.env` to keep using the repo's
-`models/` folder.
+The model directory can be changed in **Settings → Models**. Lumina uses the
+`LUMINA_MODEL_DIR` environment variable when set; otherwise it uses the saved
+setting or the platform default. See [Installing and managing models](/docs/guides/models/installation).
 
 ## What is an execution provider?
 
-Models run as ONNX graphs through ONNX Runtime. The "execution provider" is the
-backend that executes the graph:
-
-- **CUDA** — NVIDIA GPUs (fastest on supported hardware). For CUDA builds,
-  the ONNX Runtime is installed into the user data folder on first launch.
-- **DirectML** — any DirectX 12 GPU
-- **CPU** — universal fallback
-
-You can choose the provider per model. The build you use determines which
-providers are available: CUDA builds (Windows installer or Linux CUDA
-AppImage) ship CUDA support; the Windows DirectML build ships DirectML + CPU;
-the Linux CPU AppImage ships CPU execution.
+An execution provider determines whether ONNX Runtime runs a model on the CPU
+or a supported GPU. The available providers depend on the installed build and
+model. See [Execution providers](/docs/guides/models/execution-providers).
 
 ## Does Lumina run a server?
 
-Yes, internally. Lumina spawns a small local **FastAPI** backend
-(`localhost:8765`) that performs all model inference and translation requests.
-It is started and stopped automatically by the app — you don't manage it, and
-it is not exposed to the network.
+Lumina starts its local Python inference backend automatically. You do not
+need to run it or connect to it manually. See the upstream
+[architecture guide](https://github.com/lumina-tl/lumina/blob/main/docs/eng/development/architecture.md) for implementation details.
 
 ## What is inside a `.lmi` project file?
 
-A `.lmi` file is a zip archive containing:
-
-- `project.json` — manifest with page list, detections, rich text spans,
-  layers, typography, and non-secret translation settings
-- copies of the source page images
-- inpaint mask patches (PNG)
-
-API keys are never stored in `.lmi` files. See
-[Projects & export](/docs/guides/projects).
+A `.lmi` file is a ZIP archive containing a manifest and project assets. Its
+contents vary by project. API keys and provider secrets are not stored in the
+project. See [The .lmi format](/docs/guides/project-files/format).
 
 ## How are translation API keys protected?
 
-Keys are stored in Lumina's secrets vault and encrypted with the operating
-system's credential facility (DPAPI on Windows, Keychain on macOS, libsecret
-on Linux), persisted to `secrets.json` in the app's user-data folder. If the OS
-facility is unavailable, a base64 obfuscation fallback is used. Keys are only
-sent to the translation provider you configured, never to Lumina's servers
-(there are none).
+Keys are stored in Lumina's local secrets vault and are not included in
+project files. They are used to authenticate requests to the provider you
+configured. See [Translation providers and setup](/docs/guides/translation/providers).
 
 ## Which models does Lumina support?
 
-See the table in [Managing models](/docs/guides/models), including status,
-execution providers, and licensing notes.
+See [Choosing models](/docs/guides/models/choosing-models) and review each model's license notes in **Settings → Models**.
 
 ## Can I use a local LLM for translation?
 
-Yes. The **Custom** provider works with any OpenAI-compatible endpoint
-(`/v1/chat/completions`) — including local servers like Ollama, LM Studio, or
-vLLM — by pointing Lumina at your own base URL. No text then leaves your machine.
+Yes. The **Custom** provider supports OpenAI-compatible services such as Ollama, LM Studio, and vLLM. Whether requests remain on your machine depends on where that service runs and how it is configured. See [Translation providers and setup](/docs/guides/translation/providers).
 
 ## How do I run Lumina from a source checkout?
 
-See the **Development** section of the
-[README](https://github.com/lumina-tl/lumina#readme): set up a Python 3.13
-(Windows) or Python 3.12 (Linux) virtual environment, install the backend
-requirements, then build and start the Electron app. A GPU execution provider
-is optional for development.
+See the upstream [development setup guide](https://github.com/lumina-tl/lumina/blob/main/docs/eng/development/setup.md) for current prerequisites and commands.

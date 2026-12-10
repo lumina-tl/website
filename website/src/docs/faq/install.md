@@ -1,41 +1,15 @@
 ---
 title: Installation FAQ
-description: Frequently asked questions about installing and updating Lumina.
+description: "Frequently asked questions about installing and updating Lumina."
 ---
 
 # Installation FAQ
 
 ## Which build should I download?
 
-### Windows
-
-- **Lumina Setup — DirectML** runs on any DirectX 12 GPU — including NVIDIA —
-  and falls back to CPU on machines without a compatible GPU. Choose this if
-  you don't have an NVIDIA RTX/GTX card.
-- **Lumina Setup — CUDA** is NVIDIA-only and **highly recommended over the
-  DirectML installer if you have an NVIDIA RTX/GTX card** — it's noticeably
-  faster. It requires a reasonably recent NVIDIA driver.
-
-### Linux
-
-- **Lumina AppImage — CPU** is a universal `x86_64` AppImage using ONNX
-  Runtime CPU, with Wayland and X11 auto-detection.
-- **Lumina AppImage — CUDA** targets `x86_64` Linux systems with proprietary
-  NVIDIA drivers for CUDA 12 acceleration.
-
-To integrate the AppImage into your desktop environment (launcher shortcuts,
-icons, and `.lmi` file associations), run:
-
-```sh
-bash scripts/install-linux-appimage.sh /path/to/Lumina-*.AppImage
-```
-
-Both Windows and Linux packages configure the app and its Python backend
-automatically, so no manual backend or Python installation is required. CUDA
-builds download and verify the platform ONNX Runtime archive
-(`cuda-runtime-win.7z` or `cuda-runtime-linux.tar.gz`) once on first launch
-with a live extraction progress bar, keeping initial downloads small and
-updates differential.
+Use the OS-aware selector on the [Downloads page](/downloads/) to see the
+current Windows or Linux release options. For up-to-date filenames and install
+steps, follow the [Installation section in the Lumina README](https://github.com/lumina-tl/lumina#installation).
 
 ## What are the system requirements?
 
@@ -50,18 +24,14 @@ updates differential.
 
 No. Models are downloaded on demand from inside the app
 (**Settings → Models**) or placed manually in the models directory. See
-[Managing models](/docs/guides/models).
+[Models guide](/docs/guides/models/).
 
 ## How do I update Lumina?
 
-Lumina checks for new releases on GitHub and can download and install them
-from inside the app with a visible progress bar. Both Windows installers
-support differential auto-updates via their respective channels (`dml` or
-`cuda`). In **Settings → General**, you can also choose between the **Stable**
-and **Nightly** update channels to test pre-release builds automatically. You
-can also grab the latest package from the
-[releases page](https://github.com/lumina-tl/lumina/releases) or the
-[downloads page](/downloads/) at any time.
+Follow the in-app update prompt or download the latest release from
+[GitHub Releases](https://github.com/lumina-tl/lumina/releases) or the
+[Downloads page](/downloads/). Update channel availability and behavior may
+differ by platform and release; see the current upstream [README](https://github.com/lumina-tl/lumina#installation).
 
 ## Is Lumina available for macOS?
 
@@ -76,8 +46,6 @@ you override it with `LUMINA_MODEL_DIR` for the models folder.
 
 ## Do I need to install Python or ONNX Runtime myself?
 
-No. The Python backend is managed entirely by the app. The Windows DirectML
-installer and Linux CPU AppImage pre-bundle their execution provider, while
-CUDA builds automatically download and verify the CUDA ONNX Runtime on your
-first launch. See the [Technical FAQ](/docs/faq/technical) if you want to run
-from a source checkout instead.
+For standard releases, follow the packaging instructions in the upstream
+[README](https://github.com/lumina-tl/lumina#installation). Development setup
+is covered by the upstream [development guide](https://github.com/lumina-tl/lumina/tree/main/docs/eng/development).

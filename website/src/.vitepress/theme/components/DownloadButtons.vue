@@ -211,22 +211,21 @@ onMounted(() => {
       </a>
     </div>
 
+    <div v-if="selectedPlatform === 'windows'" class="platform-guidance">
+      <h3>Windows builds</h3>
+      <p><strong>DirectML</strong> supports DirectX 12 GPUs (AMD, Intel, or NVIDIA), with CPU fallback. Choose <strong>CUDA</strong> for NVIDIA GPUs.</p>
+    </div>
+    <div v-else class="platform-guidance">
+      <h3>Linux builds</h3>
+      <p>Choose the <strong>CPU AppImage</strong> for CPU inference or the <strong>CUDA AppImage</strong> for NVIDIA GPUs. Both support Wayland and X11.</p>
+      <p>To integrate an AppImage with your desktop environment, see the <a href="https://github.com/lumina-tl/lumina#installation">installation instructions</a>.</p>
+    </div>
+
     <p v-if="selectedChannel === 'nightly'" class="channel-note">
       ⚡ <strong>Nightly build:</strong> Includes automated builds from the latest main branch with cutting-edge experimental features.
     </p>
 
-    <p v-if="selectedPlatform === 'windows'" class="version-disclaimer">
-      <strong>DirectML</strong> runs on any DirectX 12 GPU and falls back to
-      CPU. <strong>CUDA</strong> is NVIDIA-only but noticeably faster on RTX/GTX
-      cards. Missing an asset? View the
-      <a :href="activeRelease.html_url" target="_blank" rel="noopener">release on GitHub</a>.
-    </p>
-    <p v-else class="version-disclaimer">
-      <strong>CPU AppImage</strong> works across Linux distros on Wayland and
-      X11. <strong>CUDA AppImage</strong> targets systems with proprietary NVIDIA
-      drivers. Missing an asset? View the
-      <a :href="activeRelease.html_url" target="_blank" rel="noopener">release on GitHub</a>.
-    </p>
+
   </div>
 </template>
 
@@ -373,6 +372,21 @@ onMounted(() => {
     opacity: 0.7
     font-weight: 500
     font-size: 0.85em
+  }
+}
+
+.platform-guidance {
+  text-align: center
+  color: var(--vp-c-text-2)
+  margin: 1em auto
+  max-width: 46em
+
+  h3 {
+    color: var(--vp-c-text-1)
+  }
+
+  p {
+    margin: 0.5em 0
   }
 }
 

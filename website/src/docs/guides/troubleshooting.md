@@ -1,14 +1,16 @@
 ---
 title: Troubleshooting
-description: Common Lumina problems and how to fix them — model downloads, GPU issues, translation errors, and more.
+description: "Common Lumina problems and how to fix them — model downloads, GPU issues, translation errors, and more."
 ---
 
 # Troubleshooting
 
-If you run into a problem that isn't covered here, search the
-[open issues](https://github.com/lumina-tl/lumina/issues) on GitHub first, then
-open a new one with as much detail as you can — log output, your GPU, and which
-installer (DirectML or CUDA) you used.
+If you run into a problem that isn't covered here, first search the
+[open issues](https://github.com/lumina-tl/lumina/issues). If you can't find a
+solution, [open an issue](https://github.com/lumina-tl/lumina/issues/new) with
+as much detail as possible, including the steps to reproduce it, error message,
+Lumina version, operating system, and GPU. If you can't use GitHub, email
+[lumina@navierr.dev](mailto:lumina@navierr.dev).
 
 ## Model downloads
 
@@ -27,7 +29,7 @@ You can also place model files manually there.
 
 **Everything is slow.**
 Lumina falls back to CPU when no supported GPU is available, and some models
-are CPU-only by design (see the [models table](/docs/guides/models)). Check
+are CPU-only by design (see the [models table](/docs/guides/models/)). Check
 that the execution provider is set per model in the settings, and consider the
 CUDA installer if you have an NVIDIA card.
 
@@ -78,4 +80,6 @@ isn't detected well, set it explicitly.
 
 The fastest way to get help is to reproduce the problem and describe it
 precisely: which stage fails, which models are installed, your OS and GPU, and
-the exact text of any error message.
+the exact text of any error message. If the issue is not covered above, use the
+[GitHub issue tracker](https://github.com/lumina-tl/lumina/issues/new) or email
+[lumina@navierr.dev](mailto:lumina@navierr.dev) if you can't use GitHub.

@@ -16,24 +16,29 @@ may leave your machine.
 
 ### Everything runs locally
 
-Text detection, OCR, inpainting, typesetting, and model inference all run on
-your own machine through ONNX Runtime. Page images and project files stay on
-your disk. Lumina does **not** upload artwork, projects, or model data anywhere.
+Text detection, OCR, inpainting, typesetting, and local model inference run on
+your own machine. Project files stay on your disk. Lumina does not upload them
+as part of the local workflow. If you choose a cloud feature, the data described
+below is sent to that service.
 
-### Translation is the only online step
+### Translation and cloud processing
 
-Translation is optional and opt-in. When you translate a page, Lumina sends
-**only the text segments you are translating** (never page images) to the
-translation provider you configured — for example OpenRouter, Groq, Gemini, or
-a self-hosted endpoint. Everything else in the pipeline works offline.
+Translation is optional. When you translate, Lumina sends the text being
+translated and its configured context to the provider you selected. Review that
+provider's privacy and data-retention terms; a self-hosted provider may process
+requests locally depending on how it is configured.
 
-### API keys
+Generative Fill can run locally with its downloaded model or use Cloudflare
+Workers AI. In Cloud mode, Lumina sends the selected page image area and prompt
+to Cloudflare for processing. Review [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/)
+and configure the feature only if you agree to that processing. Other local
+workflow steps do not require sending page images to these services.
 
-Keys for translation providers are stored in Lumina's local secrets vault,
-encrypted with your operating system's credential facility — DPAPI on Windows,
-Keychain on macOS, libsecret on Linux. They are never written into project
-files (`.lmi`) and are only ever sent as request headers directly to the
-provider you chose.
+### Credentials
+
+Translation provider keys and Cloudflare credentials are stored in Lumina's
+local secrets vault and are not included in project files (`.lmi`). Credentials
+are used to authenticate requests to the service you configure.
 
 ### Model downloads
 
@@ -54,6 +59,7 @@ the GitHub repository, GitHub's own privacy policy applies to that interaction.
 
 ## Contact
 
-If you have privacy concerns, please open an issue on the
-[Lumina repository](https://github.com/lumina-tl/lumina/issues) or read the
-[source code](https://github.com/lumina-tl/lumina).
+If you have privacy concerns, open an issue in the
+[Lumina repository](https://github.com/lumina-tl/lumina/issues/new). If you
+can't use GitHub, email [lumina@navierr.dev](mailto:lumina@navierr.dev). You
+can also review the [source code](https://github.com/lumina-tl/lumina).

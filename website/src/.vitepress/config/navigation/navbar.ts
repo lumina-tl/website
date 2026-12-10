@@ -13,13 +13,8 @@ const nav: DefaultTheme.NavItem[] = [
   },
   {
     text: "Docs",
-    link: "/docs/guides/getting-started",
-    activeMatch: "/docs/guides/",
-  },
-  {
-    text: "FAQ",
-    link: "/docs/faq/general",
-    activeMatch: "/docs/faq/",
+    link: "/docs/",
+    activeMatch: "/docs/",
   },
   {
     text: "Changelog",
